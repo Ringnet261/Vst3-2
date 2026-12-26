@@ -60,11 +60,14 @@ struct Editor : juce::AudioProcessorEditor, private juce::Timer
         bpmBox.setJustificationType (juce::Justification::centred);
         bpmBox.setFont (juce::FontOptions (40.0f));
         bpmBox.setColour (juce::Label::outlineColourId, juce::Colours::grey);
-        bpmBox.onTextChange = [this]
+        bpmBox.onTextChange = [this] { apply (bpmBox.getText()); };
+        bpmBox.onEditorShow = [this]
         {
-            auto v = bpmBox.getText().replaceCharacter (',', '.').getDoubleValue();
-            if (v > 0) { p.manualBpm = juce::jlimit (1.0, 999.0, v); p.sync = false; }
-            refresh();
+            if (auto* ed = bpmBox.getCurrentTextEditor())
+            {
+                ed->setInputRestrictions (7, "0123456789.,");
+                ed->onTextChange = [this, ed] { apply (ed->getText()); }; // update on every keystroke
+            }
         };
         syncBtn.onClick = [this] { if (! syncBtn.getToggleState()) p.manualBpm = current();
                                    p.sync = syncBtn.getToggleState(); refresh(); };
@@ -80,6 +83,13 @@ struct Editor : juce::AudioProcessorEditor, private juce::Timer
         setSize (320, 450);
         refresh();
         startTimerHz (10);
+    }
+
+    void apply (const juce::String& text)
+    {
+        const auto v = text.replaceCharacter (',', '.').getDoubleValue();
+        if (v > 0) { p.manualBpm = juce::jlimit (1.0, 999.0, v); p.sync = false; }
+        refresh();
     }
 
     double current() const { return p.sync && p.hostBpm > 0 ? p.hostBpm.load() : p.manualBpm.load(); }
