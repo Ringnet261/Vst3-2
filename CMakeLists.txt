@@ -7,7 +7,7 @@ FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.
 FetchContent_MakeAvailable(JUCE)
 juce_add_plugin(BpmToMs
     PRODUCT_NAME "BPM to MS"
-    COMPANY_NAME "MyTools"
+    COMPANY_NAME "RingNet"
     PLUGIN_MANUFACTURER_CODE Mytl
     PLUGIN_CODE Bpms
     FORMATS VST3
